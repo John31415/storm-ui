@@ -1,4 +1,6 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { queryClient } from './api/queryClient'
 import { PageHeader } from './components/PageHeader'
 import { AppShell } from './layout/AppShell'
 import PruebaComponentes from './PruebaComponentes'
@@ -23,6 +25,7 @@ function UnderConstruction({ title, description }: { title: string; description:
 
 export default function App() {
   return (
+    <QueryClientProvider client={queryClient}>
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
@@ -41,5 +44,6 @@ export default function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </QueryClientProvider>
   )
 }
