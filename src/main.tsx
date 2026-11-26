@@ -10,6 +10,7 @@ import '@fontsource/jost/600.css'
 
 import './styles/tokens.css'
 import './styles/base.css'
+import './styles/layout.css'
 
 import App from './App.tsx'
 
