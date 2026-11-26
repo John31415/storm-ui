@@ -1,3 +1,4 @@
+import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { useTheme } from '../theme/useTheme'
 
@@ -12,10 +13,10 @@ export function Topbar() {
         <span className="conn__dot" aria-hidden="true" />
         <span>Conexión: sin comprobar</span>
       </div>
-      <button className="btn btn--ghost" onClick={toggleTheme}>
+      <Button onClick={toggleTheme}>
         <Icon name={isDark ? 'sun' : 'moon'} size={18} />
         <span>{isDark ? 'Tema claro' : 'Tema oscuro'}</span>
-      </button>
+      </Button>
     </div>
   )
 }

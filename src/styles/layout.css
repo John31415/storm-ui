@@ -71,21 +71,6 @@
 .page-header { margin-bottom: var(--sp-4); }
 .page-header p { margin: var(--sp-1) 0 0; color: var(--text-2); }
 
-/* ---- Botones base ---- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: var(--control-h);
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-sm);
-  border: var(--border-w) solid var(--border);
-  background: var(--surface-2);
-  cursor: pointer;
-  font-weight: 500;
-}
-.btn:hover { border-color: var(--accent); }
-
 /* ---- Responsive ---- */
 @media (max-width: 760px) {
   .shell { grid-template-columns: 1fr; }

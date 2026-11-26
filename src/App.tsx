@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { PageHeader } from './components/PageHeader'
 import { AppShell } from './layout/AppShell'
+import PruebaComponentes from './PruebaComponentes'
 
 const sections = [
   { path: '/', title: 'Resumen', description: 'Vista general del sistema.' },
@@ -32,6 +33,7 @@ export default function App() {
               element={<UnderConstruction title={s.title} description={s.description} />}
             />
           ))}
+          <Route path="/pruebas" element={<PruebaComponentes />} />
           <Route
             path="*"
             element={<UnderConstruction title="No encontrado" description="El enlace es incorrecto." />}
