@@ -1,0 +1,86 @@
+/* ===== Design tokens de STORM =====
+   Fuente: archivo de estética. Solo cambian los colores entre temas. */
+
+:root {
+  /* Tema claro: Pergamino (por defecto) */
+  --bg: #F4EAD2;
+  --surface: #FBF5E4;
+  --surface-2: #EFE2C3;
+  --text: #2B0D12;
+  --text-2: rgba(74, 21, 32, 0.72);
+  --border: rgba(74, 21, 32, 0.15);
+  --gold: #8F7433;
+  --accent: #6D222E;
+  --blue: #2F6AA3;
+  --red: #AF3227;
+  --on-accent: #FBF4E4;
+
+  /* Foco: halo discreto */
+  --focus-ring: rgba(109, 34, 46, 0.18);
+  /* Fondo exterior de modales */
+  --overlay: rgba(43, 13, 18, 0.55);
+
+  /* Estados (extensión propuesta, siempre con icono + texto) */
+  --status-pending: var(--gold);
+  --status-running: var(--blue);
+  --status-ok: var(--accent);
+  --status-failed: var(--red);
+  --status-dead: var(--text-2);
+
+  /* Tipografía */
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-body: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-base: 16px;
+  --fs-sm: 14px;
+  --fs-xs: 12px;
+  --fs-h1: 26px;
+  --fs-h2: 17px;
+  --fs-num: 26px;
+  --ls-heading: 0.02em;
+
+  /* Geometría */
+  --r-sm: 9px;
+  --r-md: 12px;
+  --r-card: 14px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --border-w: 1px;
+
+  /* Espaciado */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+
+  /* Layout */
+  --sidebar-w: 216px;
+  --control-h: 40px;
+
+  /* Sombra solo para modales y desplegables */
+  --shadow-pop: 0 8px 24px rgba(43, 13, 18, 0.25);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  /* Tema oscuro: Vino */
+  --bg: #2B0D12;
+  --surface: #3A121A;
+  --surface-2: #4A1720;
+  --text: #FBF4E4;
+  --text-2: rgba(251, 244, 228, 0.66);
+  --border: rgba(255, 255, 255, 0.14);
+  --gold: #D6C499;
+  --accent: #FDB830;
+  --blue: #7FB3E4;
+  --red: #F0735F;
+  --on-accent: #2B0D12;
+
+  --focus-ring: rgba(253, 184, 48, 0.22);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+}
