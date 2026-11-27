@@ -16,12 +16,16 @@ function buildSteps(status: JobStatus): Step[] {
   ]
 }
 
+function iconFor(s: Step): IconName {
+  return s.state === 'done' ? 'check' : s.icon
+}
+
 export function JobProgress({ status }: { status: JobStatus }) {
   return (
     <ol className="progress" aria-label="Progreso del entrenamiento">
       {buildSteps(status).map((s) => (
         <li key={s.label} className={`progress__step progress__step--${s.state}`}>
-          <Icon name={s.icon} size={18} />
+          <Icon name={iconFor(s)} size={18} />
           <span>{s.label}</span>
         </li>
       ))}

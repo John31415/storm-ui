@@ -7,6 +7,7 @@ import { AppShell } from './layout/AppShell'
 import DatasetsPage from './pages/datasets/DatasetsPage'
 import JobDetailPage from './pages/jobs/JobDetailPage'
 import JobsPage from './pages/jobs/JobsPage'
+import NewJobPage from './pages/jobs/NewJobPage'
 
 // Páginas aún no implementadas (se irán sustituyendo por las reales).
 const pending = [
@@ -41,6 +42,7 @@ export default function App() {
               ))}
               <Route path="/datasets" element={<DatasetsPage />} />
               <Route path="/jobs" element={<JobsPage />} />
+              <Route path="/jobs/new" element={<NewJobPage />} />
               <Route path="/jobs/:id" element={<JobDetailPage />} />
               <Route
                 path="*"

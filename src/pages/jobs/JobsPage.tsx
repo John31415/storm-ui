@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDatasets, useJobs } from '../../api/queries'
 import type { Algorithm, JobStatus } from '../../api/types'
+import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorState } from '../../components/ErrorState'
@@ -101,10 +102,15 @@ export default function JobsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Entrenamientos"
-        description="Jobs de entrenamiento y su estado en el clúster."
-      />
+      <div className="page-head-row">
+        <PageHeader
+          title="Entrenamientos"
+          description="Jobs de entrenamiento y su estado en el clúster."
+        />
+        <Button variant="primary" onClick={() => navigate('/jobs/new')}>
+          Nuevo entrenamiento
+        </Button>
+      </div>
       <Card>
         <div className="filters">
           <Field label="Estado">

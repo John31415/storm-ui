@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isUnreachable } from './errors'
 import { api } from './endpoints'
-import type { Dataset, DatasetCreate } from './types'
+import type { Dataset, DatasetCreate, JobCreate } from './types'
 import { isTerminal } from '../lib/jobs'
 
 export const keys = {
@@ -82,5 +82,14 @@ export function useJob(id: string) {
       if (status && isTerminal(status)) return false
       return backoff(q, JOB_MS)
     },
+  })
+}
+
+export function useCreateJob() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: JobCreate) => api.createJob(body),
+    // También si falla con 503: el job se crea igualmente (queda FAILED).
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.jobs }),
   })
 }
