@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useModels, usePredict } from '../../api/queries'
+import { useQueryClient } from '@tanstack/react-query'
+import { keys, useModels, usePredict } from '../../api/queries'
 import { ApiError, userMessage } from '../../api/errors'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
@@ -9,6 +10,8 @@ import { ErrorState } from '../../components/ErrorState'
 import { Field } from '../../components/Field'
 import { PageHeader } from '../../components/PageHeader'
 import { Spinner } from '../../components/Spinner'
+import { History, type HistoryItem } from './History'
+import { StatsPanel } from './StatsPanel'
 import { DigitCanvas, type DigitCanvasHandle } from './DigitCanvas'
 import { EXAMPLES, TEXT_EXAMPLES, agNewsClass, gridToFeatures, isBlank, parseTabular, pickExample } from '../../lib/inference'
 import { ALGORITHM_LABELS } from '../../lib/jobs'
@@ -19,6 +22,28 @@ export default function InferencePage() {
   const navigate = useNavigate()
   const modelsQ = useModels()
   const predict = usePredict()
+  const qc = useQueryClient()
+  const [history, setHistory] = useState<HistoryItem[]>([])
+  const nextId = useRef(1)
+
+  function run(summary: string, body: { features: Record<string, number | string> }) {
+    if (!selected) return
+    const model = `${selected.name} (v${selected.version})`
+    const push = (result: string, latency: string, failed: boolean) => {
+      setHistory((h) => [
+        { id: nextId.current++, at: new Date().toLocaleTimeString('es-ES'), model, input: summary, result, latency, failed },
+        ...h,
+      ].slice(0, 20))
+      qc.invalidateQueries({ queryKey: keys.stats })
+    }
+    predict.mutate(
+      { modelId: selected.id, body },
+      {
+        onSuccess: (r) => push(String(r.prediction), `${r.latencyMs.toFixed(1).replace('.', ',')} ms`, false),
+        onError: (e) => push(e instanceof ApiError && e.code ? e.code : 'error', '—', true),
+      },
+    )
+  }
   const [raw, setRaw] = useState<Record<string, string>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const lastExample = useRef<number | null>(null)
@@ -53,7 +78,7 @@ export default function InferencePage() {
     const { values, errors: errs } = parseTabular(names, raw)
     setErrors(errs)
     if (Object.keys(errs).length > 0) return
-    predict.mutate({ modelId: selected.id, body: { features: values } })
+    run(names.slice(0, 3).map((n) => `${n}=${values[n]}`).join(', ') + (names.length > 3 ? ', …' : ''), { features: values })
   }
 
   function sendImage() {
@@ -64,7 +89,7 @@ export default function InferencePage() {
       return
     }
     setCanvasError(undefined)
-    predict.mutate({ modelId: selected.id, body: { features: gridToFeatures(grid) } })
+    run('imagen 28×28', { features: gridToFeatures(grid) })
   }
 
   function sendText() {
@@ -74,7 +99,7 @@ export default function InferencePage() {
       return
     }
     setTextError(undefined)
-    predict.mutate({ modelId: selected.id, body: { features: { text } } })
+    run(text.length > 40 ? `${text.slice(0, 40)}…` : text, { features: { text } })
   }
 
   function fillText() {
@@ -222,6 +247,8 @@ export default function InferencePage() {
             )}
           </div>
         )}
+        <History items={history} />
+        <StatsPanel />
       </div>
     </>
   )

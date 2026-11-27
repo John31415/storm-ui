@@ -11,6 +11,7 @@ export const keys = {
   jobs: ['jobs'] as const,
   job: (id: string) => ['jobs', id] as const,
   models: ['models'] as const,
+  stats: ['inference-stats'] as const,
   model: (id: string) => ['models', id] as const,
 }
 
@@ -134,5 +135,15 @@ export function usePredict() {
       const res = await api.predict(v.modelId, v.body)
       return { ...res, latencyMs: performance.now() - t0 }
     },
+  })
+}
+
+const STATS_MS = 5_000
+
+export function useInferenceStats() {
+  return useQuery({
+    queryKey: keys.stats,
+    queryFn: ({ signal }) => api.inferenceStats({ signal }),
+    refetchInterval: (q) => backoff(q, STATS_MS),
   })
 }
