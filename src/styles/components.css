@@ -455,3 +455,24 @@ a.btn { text-decoration: none; }
 .inline { display: flex; gap: var(--sp-2); }
 .inline .input { flex: 1; }
 .chip__x { background: none; border: none; color: inherit; cursor: pointer; padding: 0 0 0 4px; font-size: 1em; }
+
+/* ---- Grupos plegables de modelos ---- */
+.group__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  cursor: pointer;
+  list-style: none;
+}
+.group__head::-webkit-details-marker { display: none; }
+.group__head::before {
+  content: '▸';
+  color: var(--text-2);
+  transition: transform 0.15s;
+}
+.group[open] > .group__head::before { transform: rotate(90deg); }
+.group__title { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h2); letter-spacing: var(--ls-heading); }
+.group__active { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-2); }
+.group__body { margin-top: var(--sp-3); max-height: 360px; }
+@media (prefers-reduced-motion: reduce) { .group__head::before { transition: none; } }

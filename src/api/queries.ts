@@ -10,6 +10,8 @@ export const keys = {
   dataset: (id: string) => ['datasets', id] as const,
   jobs: ['jobs'] as const,
   job: (id: string) => ['jobs', id] as const,
+  models: ['models'] as const,
+  model: (id: string) => ['models', id] as const,
 }
 
 const WORKERS_MS = 5_000
@@ -60,9 +62,15 @@ export function useCreateDataset() {
 // Jobs: el backend solo avanza el estado cuando alguien consulta, así que se
 // hace polling mientras haya algún job no terminal.
 export function useJobs() {
+  const qc = useQueryClient()
   return useQuery({
     queryKey: keys.jobs,
-    queryFn: ({ signal }) => api.listJobs({ signal }),
+    queryFn: async ({ signal }) => {
+      const jobs = await api.listJobs({ signal })
+      // Un job que termina crea un modelo: se marca la lista de modelos como obsoleta.
+      if (jobs.some((j) => j.model_id)) qc.invalidateQueries({ queryKey: keys.models })
+      return jobs
+    },
     refetchInterval: (q) => {
       if (q.state.fetchFailureCount > 0) return backoff(q, JOBS_MS)
       const active = q.state.data?.some((j) => !isTerminal(j.status))
@@ -91,5 +99,20 @@ export function useCreateJob() {
     mutationFn: (body: JobCreate) => api.createJob(body),
     // También si falla con 503: el job se crea igualmente (queda FAILED).
     onSettled: () => qc.invalidateQueries({ queryKey: keys.jobs }),
+  })
+}
+
+// Modelos: sin polling; se refrescan al entrar y tras acciones.
+export function useModels() {
+  return useQuery({
+    queryKey: keys.models,
+    queryFn: ({ signal }) => api.listModels(undefined, { signal }),
+  })
+}
+
+export function useModel(id: string) {
+  return useQuery({
+    queryKey: keys.model(id),
+    queryFn: ({ signal }) => api.getModel(id, { signal }),
   })
 }
