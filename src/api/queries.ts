@@ -82,6 +82,7 @@ export function useJobs() {
 export function useJob(id: string) {
   return useQuery({
     queryKey: keys.job(id),
+    enabled: id !== '',
     queryFn: ({ signal }) => api.getJob(id, { signal }),
     refetchInterval: (q) => {
       // Error de negocio (p. ej. 404): repetir no lo arregla.
@@ -114,5 +115,14 @@ export function useModel(id: string) {
   return useQuery({
     queryKey: keys.model(id),
     queryFn: ({ signal }) => api.getModel(id, { signal }),
+  })
+}
+
+export function useDeployModel() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.deployModel(id),
+    // También tras un fallo: conviene releer qué versión sigue activa.
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.models }),
   })
 }

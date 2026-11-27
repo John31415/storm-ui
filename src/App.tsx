@@ -8,6 +8,7 @@ import DatasetsPage from './pages/datasets/DatasetsPage'
 import JobDetailPage from './pages/jobs/JobDetailPage'
 import JobsPage from './pages/jobs/JobsPage'
 import NewJobPage from './pages/jobs/NewJobPage'
+import ModelDetailPage from './pages/models/ModelDetailPage'
 import ModelsPage from './pages/models/ModelsPage'
 
 // Páginas aún no implementadas (se irán sustituyendo por las reales).
@@ -43,6 +44,7 @@ export default function App() {
               <Route path="/datasets" element={<DatasetsPage />} />
               <Route path="/jobs" element={<JobsPage />} />
               <Route path="/models" element={<ModelsPage />} />
+              <Route path="/models/:id" element={<ModelDetailPage />} />
               <Route path="/jobs/new" element={<NewJobPage />} />
               <Route path="/jobs/:id" element={<JobDetailPage />} />
               <Route
