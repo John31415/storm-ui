@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export type IconName =
   | 'overview' | 'datasets' | 'jobs' | 'models'
   | 'inference' | 'cluster' | 'sun' | 'moon'
-  | 'clock' | 'spinner' | 'check' | 'cross' | 'dot' | 'dot-empty'
+  | 'clock' | 'spinner' | 'check' | 'cross' | 'dot' | 'dot-empty' | 'close'
 
 const shapes: Record<IconName, ReactNode> = {
   overview: (
@@ -75,6 +75,7 @@ const shapes: Record<IconName, ReactNode> = {
   ),
   dot: <circle cx="12" cy="12" r="5" fill="currentColor" />,
   'dot-empty': <circle cx="12" cy="12" r="5" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,
 }
 

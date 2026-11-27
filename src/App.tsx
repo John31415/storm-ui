@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { queryClient } from './api/queryClient'
 import { PageHeader } from './components/PageHeader'
 import { AppShell } from './layout/AppShell'
-import PruebaComponentes from './PruebaComponentes'
+import DatasetsPage from './pages/datasets/DatasetsPage'
 
 const sections = [
   { path: '/', title: 'Resumen', description: 'Vista general del sistema.' },
@@ -29,14 +29,14 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
-          {sections.map((s) => (
+          {sections.filter((s) => s.path !== '/datasets').map((s) => (
             <Route
               key={s.path}
               path={s.path}
               element={<UnderConstruction title={s.title} description={s.description} />}
             />
           ))}
-          <Route path="/pruebas" element={<PruebaComponentes />} />
+          <Route path="/datasets" element={<DatasetsPage />} />
           <Route
             path="*"
             element={<UnderConstruction title="No encontrado" description="El enlace es incorrecto." />}
