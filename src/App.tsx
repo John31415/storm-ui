@@ -5,6 +5,7 @@ import { PageHeader } from './components/PageHeader'
 import { ToastProvider } from './components/Toast'
 import { AppShell } from './layout/AppShell'
 import DatasetsPage from './pages/datasets/DatasetsPage'
+import OverviewPage from './pages/overview/OverviewPage'
 import ClusterPage from './pages/cluster/ClusterPage'
 import InferencePage from './pages/inference/InferencePage'
 import JobDetailPage from './pages/jobs/JobDetailPage'
@@ -13,16 +14,11 @@ import NewJobPage from './pages/jobs/NewJobPage'
 import ModelDetailPage from './pages/models/ModelDetailPage'
 import ModelsPage from './pages/models/ModelsPage'
 
-// Páginas aún no implementadas (se irán sustituyendo por las reales).
-const pending = [
-  { path: '/', title: 'Resumen', description: 'Vista general del sistema.' },
-]
-
-function UnderConstruction({ title, description }: { title: string; description: string }) {
+function NotFound() {
   return (
     <>
-      <PageHeader title={title} description={description} />
-      <div className="card-placeholder">En construcción.</div>
+      <PageHeader title="No encontrado" description="El enlace es incorrecto." />
+      <div className="card-placeholder">La página que buscas no existe.</div>
     </>
   )
 }
@@ -34,13 +30,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<AppShell />}>
-              {pending.map((s) => (
-                <Route
-                  key={s.path}
-                  path={s.path}
-                  element={<UnderConstruction title={s.title} description={s.description} />}
-                />
-              ))}
+              <Route path="/" element={<OverviewPage />} />
               <Route path="/datasets" element={<DatasetsPage />} />
               <Route path="/jobs" element={<JobsPage />} />
               <Route path="/models" element={<ModelsPage />} />
@@ -52,7 +42,7 @@ export default function App() {
               <Route path="/jobs/:id" element={<JobDetailPage />} />
               <Route
                 path="*"
-                element={<UnderConstruction title="No encontrado" description="El enlace es incorrecto." />}
+                element={<NotFound />}
               />
             </Route>
           </Routes>
