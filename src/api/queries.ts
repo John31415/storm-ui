@@ -27,11 +27,11 @@ function backoff(q: { state: { fetchFailureCount: number } }, base: number): num
   return n === 0 ? base : Math.min(base * 2 ** n, MAX_BACKOFF_MS)
 }
 
-export function useWorkers() {
+export function useWorkers(intervalMs: number = WORKERS_MS) {
   return useQuery({
     queryKey: keys.workers,
     queryFn: ({ signal }) => api.listWorkers(undefined, { signal }),
-    refetchInterval: (q) => backoff(q, WORKERS_MS),
+    refetchInterval: (q) => backoff(q, intervalMs),
   })
 }
 
