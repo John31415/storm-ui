@@ -1,26 +1,34 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isUnreachable } from './errors'
 import { api } from './endpoints'
 import type { Dataset, DatasetCreate } from './types'
+import { isTerminal } from '../lib/jobs'
 
 export const keys = {
   workers: ['workers'] as const,
   datasets: ['datasets'] as const,
   dataset: (id: string) => ['datasets', id] as const,
+  jobs: ['jobs'] as const,
+  job: (id: string) => ['jobs', id] as const,
 }
 
 const WORKERS_MS = 5_000
+const JOBS_MS = 4_000
+const JOBS_IDLE_MS = 10_000
+const JOB_MS = 2_500
 const MAX_BACKOFF_MS = 30_000
+
+/** Intervalo creciente según los fallos seguidos; vuelve al base al recuperarse. */
+function backoff(q: { state: { fetchFailureCount: number } }, base: number): number {
+  const n = q.state.fetchFailureCount
+  return n === 0 ? base : Math.min(base * 2 ** n, MAX_BACKOFF_MS)
+}
 
 export function useWorkers() {
   return useQuery({
     queryKey: keys.workers,
     queryFn: ({ signal }) => api.listWorkers(undefined, { signal }),
-    refetchInterval: (q) => {
-      const fails = q.state.fetchFailureCount > 0 ? q.state.fetchFailureCount : 0
-      const errs = q.state.errorUpdateCount
-      const n = Math.max(fails, errs)
-      return n === 0 ? WORKERS_MS : Math.min(WORKERS_MS * 2 ** n, MAX_BACKOFF_MS)
-    },
+    refetchInterval: (q) => backoff(q, WORKERS_MS),
   })
 }
 
@@ -46,5 +54,33 @@ export function useCreateDataset() {
   return useMutation({
     mutationFn: (body: DatasetCreate) => api.createDataset(body),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.datasets }),
+  })
+}
+
+// Jobs: el backend solo avanza el estado cuando alguien consulta, así que se
+// hace polling mientras haya algún job no terminal.
+export function useJobs() {
+  return useQuery({
+    queryKey: keys.jobs,
+    queryFn: ({ signal }) => api.listJobs({ signal }),
+    refetchInterval: (q) => {
+      if (q.state.fetchFailureCount > 0) return backoff(q, JOBS_MS)
+      const active = q.state.data?.some((j) => !isTerminal(j.status))
+      return active ? JOBS_MS : JOBS_IDLE_MS
+    },
+  })
+}
+
+export function useJob(id: string) {
+  return useQuery({
+    queryKey: keys.job(id),
+    queryFn: ({ signal }) => api.getJob(id, { signal }),
+    refetchInterval: (q) => {
+      // Error de negocio (p. ej. 404): repetir no lo arregla.
+      if (q.state.error && !isUnreachable(q.state.error)) return false
+      const status = q.state.data?.status
+      if (status && isTerminal(status)) return false
+      return backoff(q, JOB_MS)
+    },
   })
 }

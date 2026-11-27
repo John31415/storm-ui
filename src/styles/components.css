@@ -342,3 +342,19 @@ code { font-size: 0.9em; }
   justify-content: space-between;
   gap: var(--sp-4);
 }
+
+/* ---- Filtros de tabla ---- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.filters__info {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
