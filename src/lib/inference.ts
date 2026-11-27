@@ -60,3 +60,16 @@ export function agNewsClass(modelName: string, prediction: unknown): string | nu
   if (modelName !== 'ag-news-tfidf_logreg' || typeof prediction !== 'number') return null
   return AG_NEWS_CLASSES[prediction] ?? null
 }
+
+export const CANVAS_SIZE = 28
+
+/** Serializa la cuadrícula (fila * 28 + columna) a pixel0…pixel783. */
+export function gridToFeatures(grid: Uint8Array): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (let i = 0; i < grid.length; i++) out[`pixel${i}`] = grid[i]
+  return out
+}
+
+export function isBlank(grid: Uint8Array): boolean {
+  return grid.every((v) => v === 0)
+}

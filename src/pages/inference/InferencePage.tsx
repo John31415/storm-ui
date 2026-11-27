@@ -9,7 +9,8 @@ import { ErrorState } from '../../components/ErrorState'
 import { Field } from '../../components/Field'
 import { PageHeader } from '../../components/PageHeader'
 import { Spinner } from '../../components/Spinner'
-import { EXAMPLES, TEXT_EXAMPLES, agNewsClass, parseTabular, pickExample } from '../../lib/inference'
+import { DigitCanvas, type DigitCanvasHandle } from './DigitCanvas'
+import { EXAMPLES, TEXT_EXAMPLES, agNewsClass, gridToFeatures, isBlank, parseTabular, pickExample } from '../../lib/inference'
 import { ALGORITHM_LABELS } from '../../lib/jobs'
 import { algorithmOf } from '../../lib/models'
 
@@ -22,6 +23,8 @@ export default function InferencePage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const lastExample = useRef<number | null>(null)
   const [text, setText] = useState('')
+  const canvasRef = useRef<DigitCanvasHandle>(null)
+  const [canvasError, setCanvasError] = useState<string | undefined>()
   const [textError, setTextError] = useState<string | undefined>()
 
   const active = useMemo(
@@ -32,6 +35,7 @@ export default function InferencePage() {
   const algorithm = selected ? algorithmOf(selected.name) : null
   const tabular = algorithm === 'linear_regression' || algorithm === 'kmeans'
   const isText = algorithm === 'tfidf_logreg'
+  const isImage = algorithm === 'mlp'
   const names = Array.isArray(selected?.metrics.features) ? (selected!.metrics.features as string[]) : []
   const examples = selected ? EXAMPLES[selected.name] : undefined
 
@@ -50,6 +54,17 @@ export default function InferencePage() {
     setErrors(errs)
     if (Object.keys(errs).length > 0) return
     predict.mutate({ modelId: selected.id, body: { features: values } })
+  }
+
+  function sendImage() {
+    if (!selected || !canvasRef.current) return
+    const grid = canvasRef.current.getGrid()
+    if (isBlank(grid)) {
+      setCanvasError('Dibuja un dígito antes de predecir.')
+      return
+    }
+    setCanvasError(undefined)
+    predict.mutate({ modelId: selected.id, body: { features: gridToFeatures(grid) } })
   }
 
   function sendText() {
@@ -111,6 +126,19 @@ export default function InferencePage() {
         </div>
       </>
     )
+  } else if (selected && isImage) {
+    form = (
+      <>
+        <p className="muted">Dibuja un dígito (0–9) con el ratón o el dedo. Trazo claro sobre fondo oscuro.</p>
+        <DigitCanvas ref={canvasRef} onChange={() => setCanvasError(undefined)} />
+        {canvasError && <small className="field__error" role="alert">{canvasError}</small>}
+        <div className="actions" style={{ marginTop: 'var(--sp-3)' }}>
+          <Button variant="primary" onClick={sendImage} disabled={predict.isPending}>
+            {predict.isPending ? 'Prediciendo…' : 'Predecir'}
+          </Button>
+        </div>
+      </>
+    )
   } else if (selected && isText) {
     form = (
       <>
@@ -167,7 +195,7 @@ export default function InferencePage() {
           <Card title="Resultado">
             <div className="metric">
               <div className="metric__value">
-                {selected && agNewsClass(selected.name, predict.data.prediction)
+                {isImage ? <span style={{ fontSize: '64px' }}>{String(predict.data.prediction)}</span> : selected && agNewsClass(selected.name, predict.data.prediction)
                   ? `${agNewsClass(selected.name, predict.data.prediction)} (${predict.data.prediction})`
                   : typeof predict.data.prediction === 'number'
                   ? new Intl.NumberFormat('es-ES', { maximumFractionDigits: 4 }).format(predict.data.prediction)

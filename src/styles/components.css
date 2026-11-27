@@ -478,3 +478,21 @@ a.btn { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .group__head::before { transition: none; } }
 
 .textarea { padding: var(--sp-3); min-height: 110px; resize: vertical; font-family: var(--font-body); width: 100%; }
+
+/* ---- Lienzo de dígitos (fondo oscuro fijo, como los datos de entrenamiento) ---- */
+.digit { display: flex; flex-direction: column; gap: var(--sp-3); align-items: flex-start; }
+.digit__canvas {
+  width: 336px;
+  height: 336px;
+  max-width: 100%;
+  background: #000;
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--r-sm);
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+}
+.digit__tools { display: flex; gap: var(--sp-3); align-items: center; }
+.seg { display: inline-flex; border: var(--border-w) solid var(--border); border-radius: var(--r-pill); overflow: hidden; }
+.seg__btn { padding: 6px 14px; background: var(--surface-2); color: var(--text); border: none; cursor: pointer; font-size: var(--fs-sm); }
+.seg__btn--active { background: var(--accent); color: var(--on-accent); }
