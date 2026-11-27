@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './endpoints'
-import type { Dataset } from './types'
+import type { Dataset, DatasetCreate } from './types'
 
 export const keys = {
   workers: ['workers'] as const,
@@ -38,5 +38,13 @@ export function useDataset(id: string | null, initial?: Dataset) {
     queryFn: ({ signal }) => api.getDataset(id as string, { signal }),
     enabled: id !== null,
     placeholderData: initial,
+  })
+}
+
+export function useCreateDataset() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: DatasetCreate) => api.createDataset(body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.datasets }),
   })
 }

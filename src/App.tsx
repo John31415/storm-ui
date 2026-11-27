@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { queryClient } from './api/queryClient'
+import { ToastProvider } from './components/Toast'
 import { PageHeader } from './components/PageHeader'
 import { AppShell } from './layout/AppShell'
 import DatasetsPage from './pages/datasets/DatasetsPage'
@@ -26,6 +27,7 @@ function UnderConstruction({ title, description }: { title: string; description:
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+    <ToastProvider>
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
@@ -44,6 +46,7 @@ export default function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </ToastProvider>
     </QueryClientProvider>
   )
 }

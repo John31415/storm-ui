@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useDatasets } from '../../api/queries'
+import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorState } from '../../components/ErrorState'
@@ -7,11 +8,14 @@ import { PageHeader } from '../../components/PageHeader'
 import { Spinner } from '../../components/Spinner'
 import { formatBytes, formatDate } from '../../lib/format'
 import { DatasetPanel } from './DatasetPanel'
+import { RegisterDatasetDialog } from './RegisterDatasetDialog'
 
 export default function DatasetsPage() {
   const q = useDatasets()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [registering, setRegistering] = useState(false)
   const close = useCallback(() => setSelectedId(null), [])
+  const closeRegister = useCallback(() => setRegistering(false), [])
 
   // El backend ordena del más antiguo al más reciente; aquí se invierte.
   const rows = useMemo(
@@ -24,7 +28,11 @@ export default function DatasetsPage() {
   if (q.isPending) body = <Spinner />
   else if (!q.data) body = <ErrorState error={q.error} onRetry={() => q.refetch()} />
   else if (rows.length === 0)
-    body = <EmptyState title="Aún no hay datasets">Cuando registres uno aparecerá aquí.</EmptyState>
+    body = (
+      <EmptyState title="Aún no hay datasets">
+        Registra uno con el botón «Registrar dataset».
+      </EmptyState>
+    )
   else
     body = (
       <div className="table-wrap">
@@ -63,12 +71,18 @@ export default function DatasetsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Datasets"
-        description="Archivos ya presentes en el servidor y registrados en STORM."
-      />
+      <div className="page-head-row">
+        <PageHeader
+          title="Datasets"
+          description="Archivos ya presentes en el servidor y registrados en STORM."
+        />
+        <Button variant="primary" onClick={() => setRegistering(true)}>
+          Registrar dataset
+        </Button>
+      </div>
       <Card>{body}</Card>
       {selected && <DatasetPanel dataset={selected} onClose={close} />}
+      <RegisterDatasetDialog open={registering} onClose={closeRegister} />
     </>
   )
 }
