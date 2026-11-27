@@ -5,6 +5,7 @@ import { PageHeader } from './components/PageHeader'
 import { ToastProvider } from './components/Toast'
 import { AppShell } from './layout/AppShell'
 import DatasetsPage from './pages/datasets/DatasetsPage'
+import InferencePage from './pages/inference/InferencePage'
 import JobDetailPage from './pages/jobs/JobDetailPage'
 import JobsPage from './pages/jobs/JobsPage'
 import NewJobPage from './pages/jobs/NewJobPage'
@@ -14,7 +15,6 @@ import ModelsPage from './pages/models/ModelsPage'
 // Páginas aún no implementadas (se irán sustituyendo por las reales).
 const pending = [
   { path: '/', title: 'Resumen', description: 'Vista general del sistema.' },
-  { path: '/inference', title: 'Inferencia', description: 'Pruebas de predicción y estadísticas.' },
   { path: '/cluster', title: 'Clúster', description: 'Workers y reparto de la carga.' },
 ]
 
@@ -44,6 +44,8 @@ export default function App() {
               <Route path="/datasets" element={<DatasetsPage />} />
               <Route path="/jobs" element={<JobsPage />} />
               <Route path="/models" element={<ModelsPage />} />
+              <Route path="/inference" element={<InferencePage />} />
+              <Route path="/inference/:modelId" element={<InferencePage />} />
               <Route path="/models/:id" element={<ModelDetailPage />} />
               <Route path="/jobs/new" element={<NewJobPage />} />
               <Route path="/jobs/:id" element={<JobDetailPage />} />

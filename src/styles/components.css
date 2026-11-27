@@ -476,3 +476,5 @@ a.btn { text-decoration: none; }
 .group__active { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-2); }
 .group__body { margin-top: var(--sp-3); max-height: 360px; }
 @media (prefers-reduced-motion: reduce) { .group__head::before { transition: none; } }
+
+.textarea { padding: var(--sp-3); min-height: 110px; resize: vertical; font-family: var(--font-body); width: 100%; }

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isUnreachable } from './errors'
 import { api } from './endpoints'
-import type { Dataset, DatasetCreate, JobCreate } from './types'
+import type { Dataset, DatasetCreate, InferenceRequest, JobCreate } from './types'
 import { isTerminal } from '../lib/jobs'
 
 export const keys = {
@@ -124,5 +124,15 @@ export function useDeployModel() {
     mutationFn: (id: string) => api.deployModel(id),
     // También tras un fallo: conviene releer qué versión sigue activa.
     onSettled: () => qc.invalidateQueries({ queryKey: keys.models }),
+  })
+}
+
+export function usePredict() {
+  return useMutation({
+    mutationFn: async (v: { modelId: string; body: InferenceRequest }) => {
+      const t0 = performance.now()
+      const res = await api.predict(v.modelId, v.body)
+      return { ...res, latencyMs: performance.now() - t0 }
+    },
   })
 }
