@@ -22,7 +22,7 @@ export type AlgorithmInfo = {
 
 const testSize: ParamDef = {
   key: 'test_size', label: 'test_size', kind: 'float', min: 0, max: 1, def: 0.2,
-  hint: 'Proporción reservada para prueba (0–1).',
+  hint: 'Proporción reservada para prueba (0-1).',
 }
 const randomState: ParamDef = {
   key: 'random_state', label: 'random_state', kind: 'int', def: 42,
@@ -73,8 +73,8 @@ export const ALGORITHM_INFO: Record<Algorithm, AlgorithmInfo> = {
     suggestedTarget: 'label',
     params: [
       testSize, randomState,
-      { key: 'hidden_layer_size', label: 'hidden_layer_size', kind: 'int', min: 1, max: 1024, def: 64, hint: 'Entero entre 1 y 1024.' },
-      { key: 'max_iter', label: 'max_iter', kind: 'int', min: 1, def: 50, hint: 'Entero ≥ 1.' },
+      { key: 'hidden_layer_size', label: 'hidden_layer_size', kind: 'int', min: 1, max: 1024, def: 128, hint: 'Entero entre 1 y 1024.' },
+      { key: 'max_iter', label: 'max_iter', kind: 'int', min: 1, def: 100, hint: 'Entero ≥ 1.' },
     ],
   },
 }
