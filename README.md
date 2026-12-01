@@ -2,6 +2,10 @@
 
 Interfaz web de STORM, plataforma distribuida para entrenar y desplegar modelos de Machine Learning. Frontend en React (Vite + TypeScript); el backend vive en otro repositorio.
 
+## Backend
+
+[STORM](https://github.com/John31415/storm) — Backend de la plataforma: API REST, ejecución distribuida de entrenamientos, gestión de modelos y serving de inferencia.
+
 ## Requisitos
 
 - Node.js LTS y npm
